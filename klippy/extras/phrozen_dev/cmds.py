@@ -9907,7 +9907,6 @@ class Commands(Base):
         idle_timeout = self.G_PhrozenPrinter.lookup_object('idle_timeout')
         if idle_timeout.state == "Printing":
             logging.info("P114: 打印中跳过P114查询")
-            self.G_PhrozenFluiddRespondInfo("P114: 打印中跳过P114查询")
             return
 
         if gcmd is None:
