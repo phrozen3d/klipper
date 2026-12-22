@@ -1,40 +1,36 @@
 #!/bin/bash
 # Script: run_clear.sh
-# Purpose: Clear system cache, clear /var/log files, clean apt package cache, and restart udp_server
+# Purpose: Clear system cache, clear /var/log files, and restart udp_server
 
 PASSWORD="makerbase"
 
-# åŒæ­¥æ•°æ®åˆ°ç£ç›˜
+# Í¬²½Êý¾Ýµ½´ÅÅÌ
 echo "$PASSWORD" | sudo -S sync
 
-# æ¸…é™¤ç³»ç»Ÿç¼“å­˜
+# Çå³ýÏµÍ³»º´æ
 echo "$PASSWORD" | sudo -S sh -c 'echo 3 > /proc/sys/vm/drop_caches'
 
-# åœæ­¢æ—§çš„ udp_server è¿›ç¨‹
+# ÖÕÖ¹¾ÉµÄ udp_server ½ø³Ì
 echo "$PASSWORD" | sudo -S killall udp_server 2>/dev/null || true
 
-# å»¶è¿Ÿç‰‡åˆ»ï¼Œç¡®ä¿è¿›ç¨‹å®‰å…¨é€€å‡º
+# ÑÓ³ÙÆ¬¿Ì£¬È·±£½ø³ÌÍêÈ«ÍË³ö
 sleep 1
 
-# å®‰å…¨æ¸…ç©º /var/log ç›®å½•ä¸‹æ‰€æœ‰æ™®é€šæ—¥å¿—æ–‡ä»¶çš„å†…å®¹ï¼ˆä¸åˆ é™¤æ–‡ä»¶æœ¬èº«ï¼‰
-# ä¸åˆ é™¤ç‰¹æ®Šæ–‡ä»¶ï¼ˆå¦‚ socketã€fifo ç­‰ï¼‰ï¼Œåªæ¸…ç©º regular files
+# ¡¾ÐÂÔö¡¿°²È«Çå¿Õ /var/log Ä¿Â¼ÏÂËùÓÐÆÕÍ¨ÈÕÖ¾ÎÄ¼þµÄÄÚÈÝ£¨²»É¾³ýÎÄ¼þ±¾Éí£©
+# ±ÜÃâÉ¾³ýÌØÊâÎÄ¼þ£¨Èç socket¡¢fifo µÈ£©£¬Ö»´¦Àí regular files
 echo "Clearing log files in /var/log..."
 echo "$PASSWORD" | sudo -S find /var/log -type f -exec sh -c 'echo -n "" > "$1"' _ {} \;
 
-# å¯é€‰ï¼šå¦‚æžœä½¿ç”¨ systemd-journalï¼Œåˆ™åŽ‹ç¼© journal æ—¥å¿—ï¼ˆé˜²æ­¢å ç”¨å¤§é‡ç©ºé—´ï¼‰
+# ¿ÉÑ¡£ºÈç¹ûÊ¹ÓÃ systemd-journal£¬¶îÍâÇåÀí journal ÈÕÖ¾£¨·ÀÖ¹Õ¼ÓÃ´óÁ¿¿Õ¼ä£©
 if command -v journalctl &> /dev/null; then
     echo "Vacuuming systemd journal logs..."
     echo "$PASSWORD" | sudo -S journalctl --vacuum-size=10M 2>/dev/null || true
 fi
 
-# Clean apt package cache to free disk space
-echo "Cleaning apt package cache..."
-echo "$PASSWORD" | sudo -S apt-get clean 2>/dev/null || true
-
-# å¯åŠ¨æ–°çš„ udp_serverï¼ˆåŽå°è¿è¡Œï¼‰
+# Æô¶¯ÐÂµÄ udp_server£¨ºóÌ¨ÔËÐÐ£©
 echo "$PASSWORD" | sudo -S nohup /root/udp_server &>/dev/null &
 
-# æ£€æŸ¥æ˜¯å¦æˆåŠŸæ‰§è¡Œï¼ˆæ³¨æ„ï¼šnohup å‘½ä»¤é€šå¸¸è¿”å›ž 0ï¼Œæ›´å¯é çš„æ£€æŸ¥æ–¹å¼æ˜¯ç¡®è®¤è¿›ç¨‹æ˜¯å¦å­˜åœ¨ï¼‰
+# ¼ì²éÊÇ·ñ³É¹¦Ö´ÐÐ£¨×¢Òâ£ºnohup ±¾ÉíÍ¨³£·µ»Ø 0£¬¸ü¿É¿¿µÄ¼ì²éÊÇ¿´½ø³ÌÊÇ·ñ´æÔÚ£©
 sleep 1
 if pgrep -x "udp_server" > /dev/null; then
     echo "Cache cleared, logs cleared, and udp_server restarted successfully."
