@@ -1,4 +1,12 @@
 #!/bin/sh
+# frp server credentials are provisioned per device and are not stored in git.
+# /etc/phrozen/frp.env must define FRP_SERVER_ADDR and FRP_TOKEN.
+FRP_ENV_FILE=${FRP_ENV_FILE:-/etc/phrozen/frp.env}
+if [ -f "$FRP_ENV_FILE" ]; then . "$FRP_ENV_FILE"; fi
+if [ -z "$FRP_SERVER_ADDR" ] || [ -z "$FRP_TOKEN" ]; then
+	echo "frp: $FRP_ENV_FILE missing FRP_SERVER_ADDR/FRP_TOKEN, remote access disabled" >&2
+	exit 0
+fi
 
 sleep 30
 
@@ -66,9 +74,9 @@ CalcMappingPort() {
 GenerateFrpcIni() {
 	echo "
 	[common]
-	server_addr = 42.193.239.84
+	server_addr = ${FRP_SERVER_ADDR}
 	server_port = 7000
-	token = lancaigang
+	token = ${FRP_TOKEN}
 
 	[LCG-${WLAN0_MAC4}-22]
 	type = tcp
